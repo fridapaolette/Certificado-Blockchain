@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+/// @title Certificados - solicitud → aprobación (folio autogenerado) → consulta
+contract CertificadosVFinal {
+    address public owner;
+
+    enum Estado { Pendiente, Aprobado, Rechazado }
+
+    struct Solicitud {
+        string nombre;
+        string apellido1;
+        string apellido2;
+        string genero;
+        string institucion;
+        string profesion;
+        string entidad;
+        uint16 anio;
+        string correo;
+        Estado estado;
+        string motivoRechazo;
+        string folioFinal;
+    }
+
+    mapping(uint256 => Solicitud) public solicitudes;
+    uint256 public totalSolicitudes;
+
+    event SolicitudCreada(uint256 indexed id, string correo);
+    event SolicitudAprobada(uint256 indexed id, string folio);
+    event SolicitudRechazada(uint256 indexed id, string motivo);
+
+    modifier onlyOwner() {
+        require(msg.sender == owner, "Solo owner");
+        _;
+    }
+
+    constructor(address _owner) {
+        // permite desplegar asignando explícitamente el owner (más seguro)
+        owner = _owner;
+    }
+
+    // Usuario / Universidad crea solicitud (no necesita permiso)
+    function crearSolicitud(
+        string memory _nombre,
+        string memory _apellido1,
+        string memory _apellido2,
+        string memory _genero,
+        string memory _institucion,
+        string memory _profesion,
+        string memory _entidad,
+        uint16 _anio,
+        string memory _correo
+    ) external {
+        solicitudes[totalSolicitudes] = Solicitud({
+            nombre: _nombre,
+            apellido1: _apellido1,
+            apellido2: _apellido2,
+            genero: _genero,
+            institucion: _institucion,
+            profesion: _profesion,
+            entidad: _entidad,
+            anio: _anio,
+            correo: _correo,
+            estado: Estado.Pendiente,
+            motivoRechazo: "",
+            folioFinal: ""
+        });
+
+        emit SolicitudCreada(totalSolicitudes, _correo);
+        totalSolicitudes++;
+    }
+
+    // Owner aprueba y el contrato autogenera un folio
+    function aprobarSolicitud(uint256 id) external onlyOwner {
+        require(id < totalSolicitudes, "ID invalido");
+        Solicitud storage s = solicitudes[id];
+        require(s.estado == Estado.Pendiente, "No pendiente");
+
+        // generar folio pseudo-aleatorio (no para seguridad extrema pero suficiente para demo)
+        uint256 raw = uint256(keccak256(abi.encodePacked(block.timestamp, id, blockhash(block.number-1))));
+        uint256 num = (raw % 10000000) + 100000; // 6-7 dígitos
+        string memory fol = _uintToString(num);
+
+        s.estado = Estado.Aprobado;
+        s.folioFinal = fol;
+
+        emit SolicitudAprobada(id, fol);
+    }
+
+    // Owner rechaza y deja motivo
+    function rechazarSolicitud(uint256 id, string memory motivo) external onlyOwner {
+        require(id < totalSolicitudes, "ID invalido");
+        Solicitud storage s = solicitudes[id];
+        require(s.estado == Estado.Pendiente, "No pendiente");
+
+        s.estado = Estado.Rechazado;
+        s.motivoRechazo = motivo;
+
+        emit SolicitudRechazada(id, motivo);
+    }
+
+    // Consulta pública por folio: devuelve datos si existe y está aprobado
+    function consultarPorFolio(string memory folio) external view returns (
+        string memory nombre,
+        string memory apellido1,
+        string memory apellido2,
+        string memory genero,
+        string memory institucion,
+        string memory profesion,
+        string memory entidad,
+        uint16 anio
+    ) {
+        for (uint256 i = 0; i < totalSolicitudes; i++) {
+            Solicitud storage s = solicitudes[i];
+            if (s.estado == Estado.Aprobado && _equal(s.folioFinal, folio)) {
+                return (s.nombre, s.apellido1, s.apellido2, s.genero, s.institucion, s.profesion, s.entidad, s.anio);
+            }
+        }
+        revert("Folio no encontrado");
+    }
+
+    // Helper: obtener solicitud por id (ya existe mapping público, pero función para conveniencia)
+    function verSolicitud(uint256 id) external view returns (
+        string memory nombre,
+        string memory apellido1,
+        string memory apellido2,
+        string memory genero,
+        string memory institucion,
+        string memory profesion,
+        string memory entidad,
+        uint16 anio,
+        string memory correo,
+        uint8 estado,
+        string memory motivo,
+        string memory folioFinal
+    ) {
+        require(id < totalSolicitudes, "ID invalido");
+        Solicitud storage s = solicitudes[id];
+        return (s.nombre, s.apellido1, s.apellido2, s.genero, s.institucion, s.profesion, s.entidad, s.anio, s.correo, uint8(s.estado), s.motivoRechazo, s.folioFinal);
+    }
+
+    // ====== INTERNAL HELPERS ======
+    function _equal(string memory a, string memory b) internal pure returns (bool) {
+        return keccak256(bytes(a)) == keccak256(bytes(b));
+    }
+
+    function _uintToString(uint256 v) internal pure returns (string memory str) {
+        if (v == 0) { return "0"; }
+        uint256 maxlength = 100;
+        bytes memory reversed = new bytes(maxlength);
+        uint256 i = 0;
+        while (v != 0) {
+            uint8 remainder = uint8(v % 10);
+            v = v / 10;
+            reversed[i++] = bytes1(48 + remainder);
+        }
+        bytes memory s = new bytes(i);
+        for (uint256 j = 0; j < i; j++) {
+            s[j] = reversed[i - j - 1];
+        }
+        str = string(s);
+    }
+}

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Verificar Certificado</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar centered">
+    <h2>Verificación de Certificados</h2>
+    <button class="back" onclick="window.location.href='index.html'">Inicio</button>
+  </header>
+
+  <main class="card-centered">
+    <div class="card verify-card">
+      <div class="tabs">
+        <button id="tabFolio" class="tab active">Por Folio</button>
+        <button id="tabNombre" class="tab">Por Nombre</button>
+      </div>
+
+      <div id="searchFolio" class="tab-content active">
+        <label>Folio o ID:</label>
+        <input id="verifyID" placeholder="Ej: 3404431" />
+        <div class="btn-row">
+          <button id="verifyBtnFolio" class="btn">Verificar</button>
+          <button id="clearBtnFolio" class="clear-btn">Limpiar</button>
+        </div>
+      </div>
+
+      <div id="searchName" class="tab-content">
+        <label>Nombre(s):</label>
+        <input id="verifyName" placeholder="Ej: Carlos" />
+        <label>Primer Apellido:</label>
+        <input id="verifyLast1" placeholder="Ej: Ruiz" />
+        <label>Segundo Apellido:</label>
+        <input id="verifyLast2" placeholder="Ej: López" />
+        <div class="btn-row">
+          <button id="verifyBtnName" class="btn">Verificar</button>
+          <button id="clearBtnName" class="clear-btn">Limpiar</button>
+        </div>
+      </div>
+
+      <div id="verifyResult" class="verify-result"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">Certificados © 2025 Frida Paolette RL</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/web3@latest/dist/web3.min.js"></script>
+  <script src="contract.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

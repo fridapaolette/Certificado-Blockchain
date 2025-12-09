@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Realizar Solicitud</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar centered"><h2>Realizar Solicitud</h2></header>
+
+  <main class="card-centered">
+    <div class="card">
+      <form id="createRequestForm">
+        <label>Nombre(s)</label>
+        <input id="s_nombre" required />
+        <label>Primer apellido</label>
+        <input id="s_apellido1" required />
+        <label>Segundo apellido</label>
+        <input id="s_apellido2" />
+        <label>Género</label>
+        <input id="s_genero" />
+        <label>Institución</label>
+        <input id="s_institucion" />
+        <label>Profesión</label>
+        <input id="s_profesion" />
+        <label>Entidad Federativa</label>
+        <input id="s_entidad" />
+        <label>Año</label>
+        <input id="s_anio" type="number" />
+        <label>Correo</label>
+        <input id="s_correo" type="email" />
+
+        <div class="btn-row">
+          <button type="submit" class="btn">Enviar Solicitud</button>
+          <button type="reset" class="clear-btn">Limpiar</button>
+        </div>
+      </form>
+
+      <p id="createStatus" class="muted"></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">Certificados © 2025 Frida Paolette RL</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/web3@latest/dist/web3.min.js"></script>
+  <script src="contract.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+

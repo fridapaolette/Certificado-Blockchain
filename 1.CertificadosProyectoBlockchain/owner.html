@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Panel Owner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar centered">
+    <h2>Panel - Owner</h2>
+    <button onclick="window.location.href='index.html'">Inicio</button>
+  </header>
+
+  <main class="card-centered" id="ownerPanel" style="display:none;">
+
+    <div class="card wide">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3>Solicitudes pendientes</h3>
+        <p id="ownerAddr" class="muted"></p>
+      </div>
+
+      <table id="requestsTable" class="requests-table">
+        <thead>
+          <tr>
+            <th>ID</th><th>Nombre</th><th>Apellidos</th><th>Institución</th><th>Año</th><th>Correo</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <p id="ownerStatus" class="muted"></p>
+    </div>
+  </main>
+
+  <!-- modal para motivo rechazo -->
+  <div id="rejectModal" class="modal hidden">
+    <div class="modal-content">
+      <h4>Motivo de rechazo</h4>
+      <textarea id="rejectReason" rows="4"></textarea>
+      <div class="btn-row">
+        <button id="confirmReject" class="btn">Enviar Rechazo</button>
+        <button id="cancelReject" class="clear-btn">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">Certificados © 2025 Frida Paolette RL</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/web3@latest/dist/web3.min.js"></script>
+  <script src="contract.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
+
